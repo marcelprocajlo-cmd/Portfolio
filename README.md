@@ -52,6 +52,8 @@ src/
 tests/
   ui/           login, inventory, checkout specs
   api/          booking API spec
+scripts/
+  ci-summary.mjs  GitHub job summary from the Playwright JSON report
 manual-testing/ manual QA artifacts (see below)
 ```
 
@@ -92,6 +94,10 @@ and manually. It installs dependencies, type-checks, runs both projects and uplo
 - `playwright-report` – the HTML report (always, kept 14 days),
 - `test-results` – traces, screenshots and videos of failed tests (on failure, kept 7 days).
 
+It also writes a **job summary** on the run page ([`scripts/ci-summary.mjs`](scripts/ci-summary.mjs)): counts of
+passed / failed / flaky / skipped tests, the list of failed and flaky tests, and known defects marked with
+`test.fail()`. If the JSON report is missing or unreadable, the step fails instead of showing an empty, "green" result.
+
 The report is published only as a build artifact; GitHub Pages is not used. The credentials are read from
 repository secrets `SAUCE_DEMO_PASSWORD`, `RESTFUL_BOOKER_USERNAME` and `RESTFUL_BOOKER_PASSWORD`.
 
@@ -131,20 +137,61 @@ The malformed-JSON case (API-TC-01) is also automated in `tests/api`.
 
 ---
 
+## Skills from commercial work (described, not published)
+
+The work below was done for employers. Its code, data and infrastructure are private and **nothing from it is
+included in this repository**. It is described here only in general terms.
+
+### Stabilizing a nightly E2E pipeline (CI/CD QA bot)
+
+Manual and automation testing with AI tools in an e-commerce platform company. Part of the work was improving an
+existing automated test bot: a Playwright + TypeScript end-to-end suite that runs every night and on pull requests
+in GitHub Actions against test shops started in Docker.
+
+- **Root-cause fixes of failing and flaky E2E tests** instead of extra retries: stable selectors, waiting for a
+  concrete state (an enabled button, a loaded element, a finished verification) instead of fixed delays, and
+  tolerating states left behind by an interrupted earlier attempt.
+- **Test isolation for parallel runs**: separate test accounts and data per spec group, so tests that run in
+  parallel do not interfere; artifacts kept for every parallel group.
+- **CI orchestration**: matrix jobs over several product versions, sequencing of jobs that share one external
+  resource, a health check before the upgrade scenario, keeping expectations aligned with the main branch of the
+  tested modules.
+- **Test environment**: Docker-based shops exposed through temporary tunnels, with detection of an expired tunnel
+  instead of reusing it, and restricted outbound network access during tests.
+- **Reporting**: test results merged into one standard report format and posted as a summary, with a dry-run mode
+  that writes the messages to artifacts instead of sending them, and an alert when a run produced no results.
+- **Way of working**: small, separately reviewable fix branches with descriptive commit messages and a change log
+  kept step by step.
+
+Day to day in the same role: functional and exploratory testing, building the structure of test modules, testing
+from pull requests and Jira tickets, setting up test shops, data validation, working with developers on reproducing
+and solving problems.
+
+The job summary in this repository's CI (`scripts/ci-summary.mjs`) is an independent, small example of the same
+idea: a report that says clearly what failed, what is flaky, and when there are no results at all.
+
+### QA framework driven by an AI agent
+
+A test framework I build at work with Claude Code: from a ticket and its merge request to a test plan, UI tests in
+Playwright, mobile tests in Maestro on an Android emulator, API checks, log checks and a report. The AI agent works
+behind hooks that block reading secret files, allow only read-only operations on production and require my approval
+before anything is posted outside (bug reports, comments, messages).
+
+---
+
 ## How I work with AI
 
 I use Claude (Claude Code) as a working tool, not as a replacement for checking results:
 
 - **Test design** – drafting scenarios and edge cases from requirements, which I then review and trim.
-- **Writing automation** – generating page objects, fixtures and specs, then running them and correcting them
-  against the real application. The demo suite in this repository was written this way with Claude Code; every
-  expected value was checked against the live demo apps before it went into an assertion.
-- **Guardrails** – in the framework I build at work, the AI agent runs behind hooks that block reading secret
-  files, allow only read-only operations on production and require my approval before anything is posted outside
-  (bug reports, comments, messages). Results are marked PASS/FAIL only on the basis of an executed step and its
-  evidence (screenshot, test result, log).
-
-That framework is private and is not part of this repository.
+- **Writing and fixing automation** – generating page objects, fixtures and specs, investigating failing tests from
+  traces and logs, then running and correcting them against the real application. The demo suite in this
+  repository was written this way with Claude Code; every expected value was checked against the live demo apps
+  before it went into an assertion.
+- **Live browser exploration** – letting the agent drive a browser to reproduce a problem and collect evidence.
+- **Guardrails** – no secrets in prompts or code, read-only access where data matters, and a human approval step
+  before anything leaves the machine. A result is PASS/FAIL only when a step was executed and there is evidence
+  (screenshot, test result, log).
 
 ## Contact
 
