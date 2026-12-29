@@ -5,6 +5,7 @@ node_modules/
 playwright-report/
 blob-report/
 test-results/
+reports/
 playwright/.cache/
 
 # local environment files (credentials are passed as environment variables only)

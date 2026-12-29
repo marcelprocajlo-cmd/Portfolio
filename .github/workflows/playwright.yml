@@ -42,6 +42,10 @@ jobs:
           RESTFUL_BOOKER_USERNAME: ${{ secrets.RESTFUL_BOOKER_USERNAME }}
           RESTFUL_BOOKER_PASSWORD: ${{ secrets.RESTFUL_BOOKER_PASSWORD }}
 
+      - name: Write job summary
+        if: ${{ !cancelled() }}
+        run: node scripts/ci-summary.mjs reports/results.json
+
       # The HTML report is kept as a build artifact only; GitHub Pages is not touched.
       - name: Upload HTML report
         if: ${{ !cancelled() }}

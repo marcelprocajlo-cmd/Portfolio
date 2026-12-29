@@ -7,9 +7,13 @@ export default defineConfig({
   // One retry in CI only; a test that passes on retry is still marked "flaky" in the report.
   retries: isCI ? 1 : 0,
   fullyParallel: true,
-  reporter: isCI
-    ? [['list'], ['github'], ['html', { open: 'never' }]]
-    : [['list'], ['html', { open: 'never' }]],
+  reporter: [
+    ['list'],
+    ...(isCI ? [['github'] as const] : []),
+    ['html', { open: 'never' }],
+    // Machine-readable results, used by scripts/ci-summary.mjs for the GitHub job summary.
+    ['json', { outputFile: 'reports/results.json' }],
+  ],
   use: {
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
