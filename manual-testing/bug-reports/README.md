@@ -1,22 +1,12 @@
- REPOZYTORIUM ZGŁOSZEŃ BŁĘDÓW (BUG REPORTS)
-================================================================================
+# Bug reports
 
-W tym katalogu znajdują się udokumentowane zgłoszenia błędów (Bug Reports), 
-które zidentyfikowałem i opisałem podczas testów eksploracyjnych oraz 
-funkcjonalnych aplikacji. 
+Bug reports I found and documented during exploratory and functional testing of public practice applications.
+They were written in my own Jira (in Polish) and are shown here as screenshots.
 
-Celem tej sekcji jest zaprezentowanie moich umiejętności w zakresie precyzyjnej 
-identyfikacji defektów, określania ich priorytetów oraz raportowania zgodnie 
-ze standardami rynkowymi.
+| Report | Application | Priority | Summary |
+|---|---|---|---|
+| [POR-1](POR-1-order-history-link.png) | [Automation Exercise](https://automationexercise.com) | High | After a completed payment, the link to the user profile / order history in the main menu does not react |
+| [POR-2](POR-2-about-link-404.png) | [Sauce Demo](https://www.saucedemo.com) (`problem_user`) | Blocker/Critical | "About" in the side menu leads to a 404 page instead of the Sauce Labs website; console and network logs attached |
 
---------------------------------------------------------------------------------
-📂 ZAWARTOŚĆ KATALOGU
---------------------------------------------------------------------------------
-Zgłoszenia zostały przygotowane w systemie Jira. W folderze znajdziesz pełne 
-zrzuty ekranu (pliki .png/.jpg) zawierające:
-* Jasne i unikalne tytuły defektów (Summary).
-* Dokładne opisy środowiska testowego (Environment).
-* Klarowne kroki do reprodukcji (Steps to Reproduce).
-* Różnicę między rezultatem faktycznym (Actual Result) a oczekiwanym (Expected Result).
-* Przypisane priorytety (Priority) oraz odpowiednie etykiety (Labels).
-
+Each report contains: summary, description, environment, steps to reproduce, expected and actual result,
+priority and attachments (screenshot / screen recording).

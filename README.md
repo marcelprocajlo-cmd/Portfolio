@@ -1,109 +1,152 @@
-<h1 align="center">Hi, I'm Marcel Procajlo 👋</h1>
-<h3 align="center">Software Tester (Junior/Mid) · QA & Implementation Specialist</h3>
+# QA Portfolio – Marcel Procajło
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Role-Software%20Tester-E8A33D?style=flat-square" alt="Role"/>
-  <img src="https://img.shields.io/badge/Focus-Web%20%26%20Mobile%20QA-1F1F1F?style=flat-square" alt="Focus"/>
-  <img src="https://img.shields.io/badge/Location-Wroc%C5%82aw%2C%20PL-555555?style=flat-square" alt="Location"/>
-  <img src="https://img.shields.io/badge/AI--Assisted%20Testing-Claude-6B4CE6?style=flat-square" alt="Claude"/>
-</p>
+[![Playwright tests](https://github.com/marcelprocajlo-cmd/Portfolio/actions/workflows/playwright.yml/badge.svg)](https://github.com/marcelprocajlo-cmd/Portfolio/actions/workflows/playwright.yml)
 
-<p align="center">
-  Detail-oriented Software Tester passionate about ensuring software quality, hunting bugs, and delivering seamless web and mobile experiences.<br/>
-  Currently a <b>Software Tester / Implementation Specialist</b> at <b>Hustro Sp. z o.o.</b>
-</p>
+Software tester focused on web and mobile applications. Day to day I write Playwright tests, test APIs, check
+applications on different platforms with emulators and Chrome DevTools, and work with AI tools (Claude) while
+building my own test framework.
 
-<p align="center">
-  <a href="https://www.linkedin.com/in/marcel-procaj%C5%82o-2a9946356/">LinkedIn</a> ·
-  <a href="mailto:marcel.procajlo@gmail.com">Email</a>
-</p>
+This repository has two parts:
 
----
-
-### 👤 About Me
-
-Within my first 3 months at **Hustro**, I built and established a completely new testing system for the company's web and mobile application from the ground up, introducing a range of process improvements along the way. I also bring hands-on, real-world testing practice from **Test IO**, an international crowdtesting platform, where I've completed paid test cycles for global clients — practical experience I treat as a working equivalent to formal certification.
-
-I work extensively with **AI tools (Claude)** on a daily basis to design test scenarios, speed up test case creation, and execute new test cases more efficiently.
-
----
-
-### 🛠️ Tech Stack & Tools
-
-| Category | Tools |
+| Part | What it shows |
 |---|---|
-| 🐞 Test Management & Bug Tracking | Jira · TestLink · TestRail |
-| 🔌 API Testing | Postman |
-| 🗄️ Database Verification | SQL (PostgreSQL / MySQL) |
-| 🌐 Web & Compatibility Testing | Chrome DevTools · BrowserStack |
-| 🌍 Crowdtesting | Test IO |
-| 🤖 AI-Assisted Testing | Claude — scenario design, test case generation, defect analysis |
-| 🔀 Version Control | GitHub |
+| [`tests/`](tests), [`src/`](src) | **Demo automation**: a Playwright + TypeScript suite (UI + API) against public practice apps, run in GitHub Actions |
+| [`manual-testing/`](manual-testing) | **Manual testing artifacts**: test plan, test cases, bug reports, API and SQL test cases (written in Polish) |
+
+> **Demo notice.** All automated tests here run against public practice applications
+> ([Sauce Demo](https://www.saucedemo.com) and [Restful Booker](https://restful-booker.herokuapp.com)).
+> No code, data or addresses from any employer are included.
 
 ---
 
-### 💼 Professional Experience
+## Demo automation (Playwright + TypeScript)
 
-<table>
-<tr>
-<td valign="top">🏢</td>
-<td>
+### What is covered
 
-**Software Tester / Implementation Specialist**
-`Hustro Sp. z o.o.` · Wrocław · **June 2026 – Present**
+**UI – Sauce Demo** (`tests/ui`, 16 tests)
 
-- Built and established a completely new web & mobile testing system from the ground up within the first 3 months
-- Designs and executes test scenarios and test cases, using **Claude** to speed up test design and edge-case identification
-- Supports client-side software implementations: environment configuration, UAT, and production verification
-- Works closely with the development team on defect reporting, prioritization, and verification
+- Login: valid user, locked-out user, wrong password, empty username, opening a protected page without a session, logout
+- Product list: sorting by price (both directions) and by name, cart badge after add/remove, cart contents after navigation
+- Checkout: order summary consistency (item total = sum of line prices, total = item total + tax), completed order,
+  required-field validation for each customer field (data-driven)
 
-</td>
-</tr>
-<tr>
-<td valign="top">💻</td>
-<td>
+**API – Restful Booker** (`tests/api`, 12 tests)
 
-**Junior QA Manual Tester**
-`Freelance / Test IO` · Wrocław · **2025 – 2026**
+- Booking CRUD: create, read, search by guest name, full update (PUT), partial update (PATCH), delete
+- Authorization: write operations without a token return 403 and leave the data unchanged
+- Negative cases: unknown and non-numeric ids, invalid credentials, malformed JSON body
+- One known defect of the demo API (missing required fields returns 500 instead of 400) is kept as a test marked
+  with `test.fail()`: the assertion still expects 400, and the test will start failing as soon as the API is fixed
 
-- Completed paid test cycles on **Test IO**, an international crowdtesting platform, for global clients
-- Designed and executed test scenarios and test cases for web and mobile apps (iOS/Android)
-- Identified, reported, and tracked bugs in Jira with clear reproduction steps
-- Verified data integrity and API endpoints using Postman and SQL (`SELECT`, `JOIN`)
-- Used DevTools to inspect DOM elements and console logs to pinpoint root causes
+### Project structure
 
-</td>
-</tr>
-</table>
+```
+.github/workflows/playwright.yml   CI: type check, tests, HTML report as artifact
+playwright.config.ts               two projects: "ui" (Chromium) and "api" (no browser)
+src/
+  pages/        page objects: LoginPage, InventoryPage, CartPage, CheckoutPage (+ price helpers)
+  fixtures/     test.extend fixtures: page objects, logged-in session, API client, auth token, self-cleaning booking
+  api/          BookingClient – thin wrapper over the Restful Booker endpoints
+  data/         test data builder (unique booking per test)
+  config/       requireEnv() – credentials only from environment variables
+tests/
+  ui/           login, inventory, checkout specs
+  api/          booking API spec
+manual-testing/ manual QA artifacts (see below)
+```
+
+### Running the tests
+
+Requirements: Node.js 20+.
+
+```bash
+npm ci
+npx playwright install chromium
+```
+
+Credentials are not stored in the repository. Both apps publish their demo credentials on their own pages
+(the Sauce Demo login page and the Restful Booker API docs). Export them before running:
+
+```bash
+export SAUCE_DEMO_PASSWORD=...        # shown on https://www.saucedemo.com
+export RESTFUL_BOOKER_USERNAME=...    # listed in https://restful-booker.herokuapp.com/apidoc
+export RESTFUL_BOOKER_PASSWORD=...
+```
+
+```bash
+npm test                          # everything
+npm run test:ui                   # UI only
+npm run test:api                  # API only
+npx playwright test --grep @api   # by tag (@demo, @ui, @api)
+npm run report                    # open the last HTML report
+npm run typecheck
+```
+
+A missing variable stops the run with a clear message instead of failing later on a login screen.
+
+### CI
+
+[`.github/workflows/playwright.yml`](.github/workflows/playwright.yml) runs on pushes to `main`, on pull requests
+and manually. It installs dependencies, type-checks, runs both projects and uploads:
+
+- `playwright-report` – the HTML report (always, kept 14 days),
+- `test-results` – traces, screenshots and videos of failed tests (on failure, kept 7 days).
+
+The report is published only as a build artifact; GitHub Pages is not used. The credentials are read from
+repository secrets `SAUCE_DEMO_PASSWORD`, `RESTFUL_BOOKER_USERNAME` and `RESTFUL_BOOKER_PASSWORD`.
+
+### Technical decisions
+
+- **Locators.** Sauce Demo exposes `data-test` attributes, so `testIdAttribute` is set to `data-test` and tests use
+  `getByTestId()`. Product cards are found by their visible name and buttons by role and accessible name
+  (`getByRole('button', { name: 'Add to cart' })`), so tests read like the UI and do not depend on CSS or DOM order.
+- **No fixed waits.** There is no `waitForTimeout`; every check uses web-first assertions (`toHaveText`,
+  `toHaveURL`, `toBeHidden`), which retry until the condition is met.
+- **Fixtures over hooks.** Page objects, the logged-in session, the API client, the auth token and test bookings
+  are Playwright fixtures. A test asks only for what it needs, and setup/teardown lives in one place.
+- **Independent, parallel tests.** Every test gets a fresh browser context or its own booking. Bookings use a
+  unique last name, so parallel runs do not see each other's data, and the `booking` fixture deletes what it created.
+- **Money compared in cents.** Prices are parsed and compared as integers to avoid floating-point drift.
+- **API tests assert full bodies.** Responses are compared with `toEqual` against the data that was sent, not
+  only status codes.
+- **Known defects stay visible.** A bug in the system under test is marked with `test.fail()` and a reason,
+  instead of changing the expected value to match the bug.
+- **Retries only in CI** (one retry); a test that passes on retry is still reported as flaky.
+- **Artifacts on failure only**: trace, screenshot and video are kept for failing tests.
 
 ---
 
-### 📂 Project Portfolio & Frameworks
+## Manual testing artifacts
 
-| | Folder | Description |
-|---|---|---|
-| 📁 | [**Bug Reports & Jira Dashboards**](https://github.com/marcelprocajlo-cmd/Portfolio/blob/main/Portfolio/bug_reports) | Well-structured bug reports, severity/priority assignments, and reproduction steps |
-| 📁 | [**Test Plans & Test Cases**](https://github.com/marcelprocajlo-cmd/Portfolio/blob/main/Portfolio/test-cases) | End-to-end test suites covering functional and edge cases, including scenarios drafted with AI assistance (Claude) |
-| 📁 | [**API Testing Collections**](https://github.com/marcelprocajlo-cmd/Portfolio/blob/main/Portfolio/api-testing) | Postman collections with built-in environment variables and assertions |
-| 📁 | [**SQL Verification Scripts**](https://github.com/marcelprocajlo-cmd/Portfolio/blob/main/Portfolio/SQL-queries) | Real-world database queries used to validate data integrity and backend states |
+Folder [`manual-testing/`](manual-testing), written in Polish:
 
----
+| Folder | Content |
+|---|---|
+| [`test-cases/`](manual-testing/test-cases) | Test plan in TestLink (screenshot) and edge-case test cases: double-click on payment, special characters and long input, network loss during async loading |
+| [`bug-reports/`](manual-testing/bug-reports) | Two bug reports from my Jira (Sauce Demo, Automation Exercise) with steps, expected/actual result, environment and console logs |
+| [`api-testing/`](manual-testing/api-testing) | Negative API test cases for Postman (malformed JSON, wrong data type, invalid path parameter) and how to run the shared Postman collection |
+| [`sql/`](manual-testing/sql) | SQL test cases with setup scripts and screenshots from db<>fiddle: cascade delete, failed update leaving data unchanged, unique constraint |
 
-### 🧠 How I Work as a Software Tester
-
-My testing philosophy goes beyond just clicking through an app — I follow a structured approach to ensure maximum test coverage:
-
-1. **Requirements Analysis** — dissect user stories and specs to find ambiguities before development even begins
-2. **AI-Assisted Test Design** — use Claude alongside boundary value analysis and equivalence partitioning to quickly draft clear, reproducible test scenarios and cases
-3. **Execution & UI/UX Validation** — test across environments using BrowserStack and Test IO, inspecting DOM/network logs with DevTools to isolate front-end issues
-4. **API & Database First** — verify backend responses via Postman and double-check data persistence directly in the database using SQL
-5. **Smart Bug Reporting** — report in Jira with clear reproduction steps, actual vs. expected results, screenshots/recordings, and relevant console logs
-6. **Implementation Support** — take part in client-side rollouts: configuration support, acceptance testing, and production verification
+The malformed-JSON case (API-TC-01) is also automated in `tests/api`.
 
 ---
 
-<p align="center">
-  <b>📬 Let's connect</b><br/>
-  <a href="https://www.linkedin.com/in/marcel-procaj%C5%82o-2a9946356/">💼 LinkedIn</a> &nbsp;|&nbsp;
-  <a href="mailto:marcel.procajlo@gmail.com">✉️ marcel.procajlo@gmail.com</a>
-</p>
+## How I work with AI
+
+I use Claude (Claude Code) as a working tool, not as a replacement for checking results:
+
+- **Test design** – drafting scenarios and edge cases from requirements, which I then review and trim.
+- **Writing automation** – generating page objects, fixtures and specs, then running them and correcting them
+  against the real application. The demo suite in this repository was written this way with Claude Code; every
+  expected value was checked against the live demo apps before it went into an assertion.
+- **Guardrails** – in the framework I build at work, the AI agent runs behind hooks that block reading secret
+  files, allow only read-only operations on production and require my approval before anything is posted outside
+  (bug reports, comments, messages). Results are marked PASS/FAIL only on the basis of an executed step and its
+  evidence (screenshot, test result, log).
+
+That framework is private and is not part of this repository.
+
+## Contact
+
+- LinkedIn: [Marcel Procajło](https://www.linkedin.com/in/marcel-procaj%C5%82o-2a9946356/)
+- Email: marcel.procajlo@gmail.com
