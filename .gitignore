@@ -1,0 +1,22 @@
+# dependencies
+node_modules/
+
+# Playwright output
+playwright-report/
+blob-report/
+test-results/
+reports/
+playwright/.cache/
+
+# local environment files (credentials are passed as environment variables only)
+.env
+.env.*
+
+# logs and OS / editor files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

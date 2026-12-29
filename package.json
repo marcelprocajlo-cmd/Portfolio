@@ -1,0 +1,21 @@
+{
+  "name": "qa-portfolio-playwright-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Demo Playwright UI + API test suite against public practice applications (Sauce Demo, Restful Booker).",
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --project=ui",
+    "test:api": "playwright test --project=api",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.18.0",
+    "typescript": "5.9.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
